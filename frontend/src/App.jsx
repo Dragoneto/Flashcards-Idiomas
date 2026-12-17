@@ -24,6 +24,7 @@ export default function App() {
       <Route path="/phonetic" element={<PrivateRoute><PhoneticSearch /></PrivateRoute>} />
       <Route path="/prontos" element={<Prontos />} />
       <Route path="/prontos/:lang/:cat" element={<EstudoPronto />} />
+      <Route path="/estudar/:nivel" element={<EstudoPronto />} />
       <Route path="/dicionario" element={<Dicionario />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

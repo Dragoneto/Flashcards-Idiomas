@@ -1,80 +1,101 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Flag, IconArrowLeft, IconVolume } from "../components/Icons";
 import { PageBackground } from "../components/PageBackground";
-import { IDIOMAS_PRONTOS, categoriasCom } from "../data/decksProntos";
+import { IDIOMAS_PRONTOS, NIVEIS, categoriasCom } from "../data/decksProntos";
 import { lerSabidos, salvarSabidos, falar } from "../data/progresso";
 
+const LANG = "ko";
 const TAM_RODADA = 10;
+
 const embaralhar = (arr) => {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
+
+// Junta os cards de uma categoria, de um nível inteiro ou de todos os níveis.
+function montarItens({ cat, nivel }) {
+  let cats = [];
+  let titulo = "";
+  let emoji = "";
+  let cor = null;
+  if (cat) {
+    const c = categoriasCom(LANG).find((x) => x.id === cat);
+    if (!c) return null;
+    cats = [c]; titulo = c.name; emoji = c.emoji; cor = c.color;
+  } else if (nivel === "todos") {
+    cats = NIVEIS.flatMap((n) => n.categorias); titulo = "Todos os níveis"; emoji = "🌏";
+  } else {
+    const n = NIVEIS.find((x) => x.id === nivel);
+    if (!n) return null;
+    cats = n.categorias; titulo = `Nível ${n.name}`; emoji = n.emoji;
+  }
+  const itens = cats.flatMap((c) => c.cards.map((card, idx) => ({ key: `${c.id}:${idx}`, catId: c.id, idx, card, cor: c.color, tema: c.name })));
+  return { itens, titulo, emoji, cor };
+}
+
+// Lê o progresso de todas as categorias envolvidas: { catId: [índices dominados] }
+const lerMapa = (itens) => Object.fromEntries([...new Set(itens.map((i) => i.catId))].map((id) => [id, lerSabidos(LANG, id)]));
+const sabe = (mapa, it) => (mapa[it.catId] || []).includes(it.idx);
+
 // Rodada de ritmo constante: até 10 cards, priorizando os que você ainda não domina
 // e completando com revisão dos que já domina.
-function montarRodada(total, sabidos) {
-  const todos = Array.from({ length: total }, (_, i) => i);
-  const novos = embaralhar(todos.filter((i) => !sabidos.includes(i)));
-  const revisao = embaralhar(todos.filter((i) => sabidos.includes(i)));
+function montarRodada(itens, mapa) {
+  const novos = embaralhar(itens.filter((i) => !sabe(mapa, i)));
+  const revisao = embaralhar(itens.filter((i) => sabe(mapa, i)));
   const fila = [...novos, ...revisao].slice(0, TAM_RODADA);
-  return { fila: embaralhar(fila), novos: fila.filter((i) => !sabidos.includes(i)).length };
+  return { fila: embaralhar(fila), novos: fila.filter((i) => !sabe(mapa, i)).length };
 }
 
 export default function EstudoPronto() {
-  const { lang, cat } = useParams();
-  const idioma = IDIOMAS_PRONTOS[lang];
-  const [categoria] = useState(() => categoriasCom(lang).find((c) => c.id === cat));
-
-  const [rodada, setRodada]   = useState(() => categoria ? montarRodada(categoria.cards.length, lerSabidos(lang, cat)) : { fila: [], novos: 0 });
-  const fila = rodada.fila;
-  const [pos, setPos]         = useState(0);
-  const [virado, setVirado]   = useState(false);
-  const [sabidos, setSabidos] = useState(() => lerSabidos(lang, cat));
+  const { cat, nivel } = useParams();
+  const idioma = IDIOMAS_PRONTOS[LANG];
+  const [base]              = useState(() => montarItens({ cat, nivel }));
+  const [mapa, setMapa]     = useState(() => (base ? lerMapa(base.itens) : {}));
+  const [rodada, setRodada] = useState(() => (base ? montarRodada(base.itens, lerMapa(base.itens)) : { fila: [], novos: 0 }));
+  const [pos, setPos]       = useState(0);
+  const [virado, setVirado] = useState(false);
   const [errados, setErrados] = useState([]);
 
+  if (!base || !base.itens.length) return <Navigate to="/prontos" replace />;
+
+  const fila = rodada.fila;
   const fim = pos >= fila.length;
-  const card = useMemo(() => (!fim && categoria ? categoria.cards[fila[pos]] : null), [fim, categoria, fila, pos]);
+  const item = fim ? null : fila[pos];
+  const card = item?.card;
+  const cor = item?.cor || base.cor || { bg: "#EDE9FE", border: "#5B21B6", accent: "#7C3AED" };
+  const misto = !cat;
+  const total = base.itens.length;
+  const dominados = base.itens.filter((i) => sabe(mapa, i)).length;
 
-  if (!idioma || !categoria) return <Navigate to="/prontos" replace />;
-
-  const cor = categoria.color;
-
-  const responder = (sei) => {
-    const idx = fila[pos];
-    if (sei) {
-      const novo = [...sabidos, idx];
-      setSabidos(novo);
-      salvarSabidos(lang, cat, novo);
-    } else {
-      setErrados((e) => [...e, idx]);
-      const novo = sabidos.filter((i) => i !== idx);
-      setSabidos(novo);
-      salvarSabidos(lang, cat, novo);
-    }
+  const responder = (acertou) => {
+    const atual = mapa[item.catId] || [];
+    const novoCat = acertou ? [...new Set([...atual, item.idx])] : atual.filter((i) => i !== item.idx);
+    salvarSabidos(LANG, item.catId, novoCat);
+    setMapa((m) => ({ ...m, [item.catId]: novoCat }));
+    if (!acertou) setErrados((e) => [...e, item]);
     setVirado(false);
     setPos((p) => p + 1);
   };
 
-  const recomecar = (indices) => {
-    setRodada({ fila: embaralhar(indices), novos: indices.filter((i) => !sabidos.includes(i)).length });
-    setErrados([]);
-    setPos(0);
-    setVirado(false);
+  const novaRodada = (lista) => {
+    setRodada(lista ? { fila: embaralhar(lista), novos: lista.filter((i) => !sabe(mapa, i)).length } : montarRodada(base.itens, mapa));
+    setErrados([]); setPos(0); setVirado(false);
   };
 
   return (
     <div className="page">
       <PageBackground seed={1} />
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 8 }}>
         <Link to="/prontos">
           <button className="btn-secondary btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}>
-            <IconArrowLeft size={14} /> Categorias
+            <IconArrowLeft size={14} /> Níveis
           </button>
         </Link>
         <span className="badge" style={{ background: cor.bg, color: cor.border }}>
-          {categoria.emoji} {categoria.name}
+          {base.emoji} {base.titulo}
         </span>
       </div>
 
@@ -101,6 +122,11 @@ export default function EstudoPronto() {
               <div className="flashcard-front">
                 <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 10,
                   background: cor.accent, borderRadius: "18px 18px 0 0" }} />
+                {misto && (
+                  <span className="badge" style={{ position: "absolute", top: 18, background: cor.bg, color: cor.border, fontSize: "0.7rem" }}>
+                    {item.tema}
+                  </span>
+                )}
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
                   <Flag code="br" height={16} />
                   <span style={{ fontSize: "0.75rem", fontWeight: 800, color: "var(--muted)" }}>
@@ -117,7 +143,7 @@ export default function EstudoPronto() {
                 <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 10,
                   background: cor.accent, borderRadius: "18px 18px 0 0" }} />
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span lang={lang} style={{ fontSize: "2rem", fontWeight: 900, color: cor.border, lineHeight: 1.2 }}>
+                  <span lang={LANG} style={{ fontSize: "2rem", fontWeight: 900, color: cor.border, lineHeight: 1.2 }}>
                     {card.target}
                   </span>
                   <button className="btn-secondary btn-icon" aria-label="Ouvir pronúncia"
@@ -132,7 +158,7 @@ export default function EstudoPronto() {
                 {card.example && (
                   <div style={{ background: "#fff", borderRadius: 14, padding: "10px 14px",
                     border: `2px solid ${cor.border}`, width: "100%", marginTop: 4 }}>
-                    <p lang={lang} style={{ fontWeight: 800 }}>{card.example}</p>
+                    <p lang={LANG} style={{ fontWeight: 800 }}>{card.example}</p>
                     {card.exampleTranslation && (
                       <p style={{ fontSize: "0.85rem", color: "var(--muted)", fontWeight: 700, marginTop: 2 }}>
                         {card.exampleTranslation}
@@ -173,21 +199,18 @@ export default function EstudoPronto() {
             {fila.length - errados.length} de {fila.length} você já sabia.
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
+            <button className="btn-primary" onClick={() => novaRodada()}>
+              {dominados >= total ? "Rodada de revisão" : "▶ Próxima rodada"}
+            </button>
             {errados.length > 0 && (
-              <button className="btn-coral" onClick={() => recomecar(errados)}>
+              <button className="btn-coral" onClick={() => novaRodada(errados)}>
                 Revisar as {errados.length} que errei
               </button>
             )}
-            <button className="btn-primary" onClick={() => {
-              const r = montarRodada(categoria.cards.length, sabidos);
-              setRodada(r); setErrados([]); setPos(0); setVirado(false);
-            }}>
-              {sabidos.length >= categoria.cards.length ? "Rodada de revisão" : "Próxima rodada"}
-            </button>
             <p style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--muted)" }}>
-              {sabidos.length} de {categoria.cards.length} cards dominados nesta categoria
+              {dominados} de {total} cards dominados {misto ? "neste nível" : "neste tema"}
             </p>
-            <Link to="/prontos"><button className="btn-secondary" style={{ width: "100%" }}>Outras categorias</button></Link>
+            <Link to="/prontos"><button className="btn-secondary" style={{ width: "100%" }}>Voltar aos níveis</button></Link>
           </div>
         </div>
       )}

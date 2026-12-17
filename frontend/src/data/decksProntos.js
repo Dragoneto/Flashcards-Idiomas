@@ -2,6 +2,7 @@ import { EXTRAS_KO } from "./decksExtras";
 import { INTERMEDIARIO } from "./nivelIntermediario";
 import { AVANCADO } from "./nivelAvancado";
 import { FLUENTE } from "./nivelFluente";
+import { BASICO, CUMPRIMENTOS_EXTRAS } from "./nivelBasico";
 import { lerMinhas } from "./progresso";
 
 // Decks prontos — conteúdo estático, funciona sem login e sem backend.
@@ -186,7 +187,13 @@ const INICIANTE = [
 // Níveis — todos liberados. "krdict" é o nível equivalente no dicionário oficial.
 export const NIVEIS = [
   { id: "iniciante", name: "Iniciante", emoji: "🌱", krdict: "level1",
-    desc: "Frases de sobrevivência e do dia a dia.", categorias: INICIANTE },
+    desc: "Hangul, primeiras palavras e frases de sobrevivência.",
+    categorias: [
+      ...BASICO.slice(0, 2),
+      ...INICIANTE.slice(0, 1).map((cat) => ({ ...cat, cards: [...cat.cards, ...CUMPRIMENTOS_EXTRAS] })),
+      ...BASICO.slice(2),
+      ...INICIANTE.slice(1),
+    ] },
   { id: "intermediario", name: "Intermediário", emoji: "🌿", krdict: "level2",
     desc: "Ligar ideias, opinar, trabalho, saúde e contar histórias.", categorias: INTERMEDIARIO },
   { id: "avancado", name: "Avançado", emoji: "🌳", krdict: "level3",

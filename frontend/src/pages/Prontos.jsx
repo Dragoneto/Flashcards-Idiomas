@@ -84,11 +84,27 @@ export default function Prontos() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span className="badge badge-green">{feitos} de {total} dominados</span>
-          <Link to={`/dicionario?nivel=${nivel.krdict}`}>
-            <button className="btn-teal btn-sm">📖 Mais palavras deste nível</button>
+          <span style={{ fontSize: "0.8rem", fontWeight: 800, color: "var(--muted)" }}>
+            {nivel.categorias.length} temas
+          </span>
+        </div>
+        <button className="btn-primary bounce-in" onClick={() => navigate(`/estudar/${nivel.id}`)}
+          style={{ width: "100%", marginTop: 14, padding: "16px", fontSize: "1.25rem" }}>
+          ▶ Bora aprender! <span style={{ fontSize: "0.85rem", opacity: 0.85 }}>(mistura tudo do {nivel.name})</span>
+        </button>
+        <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+          <button className="btn-yellow btn-sm" style={{ flex: 1 }} onClick={() => navigate("/estudar/todos")}>
+            🌏 Misturar todos os níveis
+          </button>
+          <Link to={`/dicionario?nivel=${nivel.krdict}`} style={{ flex: 1 }}>
+            <button className="btn-teal btn-sm" style={{ width: "100%" }}>📖 Dicionário</button>
           </Link>
         </div>
       </div>
+
+      <h2 style={{ fontWeight: 900, color: "var(--dark)", fontSize: "1.1rem", margin: "4px 0 10px" }}>
+        Ou escolha um tema do {nivel.name}
+      </h2>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {categorias.map((c) => {
