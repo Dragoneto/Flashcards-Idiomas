@@ -1,4 +1,4 @@
-import { DECO_IMGS } from "./Decorations";
+import { DECO_IMGS, driftAnimation } from "./Decorations";
 
 const LAYOUTS = [
   // seed 0 — Decks
@@ -101,7 +101,7 @@ export function PageBackground({ seed = 0 }) {
     <div style={{
       position: "fixed",
       inset: 0,
-      zIndex: 0,
+      zIndex: -1,
       pointerEvents: "none",
       overflow: "hidden",
     }}>
@@ -118,7 +118,7 @@ export function PageBackground({ seed = 0 }) {
             left:   item.l,
             right:  item.r,
             bottom: item.b,
-            animation: `float 3s ease-in-out ${item.d}s infinite`,
+            animation: driftAnimation(i, item.d),
             pointerEvents: "none",
             userSelect: "none",
             opacity: 0.82,

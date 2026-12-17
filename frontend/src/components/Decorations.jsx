@@ -21,6 +21,16 @@ export const DECO_IMGS = {
   diamond: "https://cdn-icons-png.flaticon.com/128/2210/2210256.png",
 };
 
+// Movimento suave e "aleatório": cada ícone ganha uma trajetória, duração e
+// atraso próprios (determinísticos pelo índice, para não mudar a cada render).
+const DRIFTS = ["drift-a", "drift-b", "drift-c", "drift-d"];
+export function driftAnimation(i, d = 0) {
+  const name = DRIFTS[(i * 7 + Math.round(d * 10)) % DRIFTS.length];
+  const dur  = 9 + ((i * 37 + Math.round(d * 13)) % 9);      // 9s–17s
+  const delay = -(((i * 53) % 17) + d * 3);                  // já começa no meio do caminho
+  return `${name} ${dur}s ease-in-out ${delay}s infinite alternate`;
+}
+
 // Imagem decorativa flutuante (usada no Login)
 export function FloatImg({ src, size = 40, delay = 0, style = {} }) {
   return (
@@ -35,7 +45,7 @@ export function FloatImg({ src, size = 40, delay = 0, style = {} }) {
         userSelect: "none",
         opacity: 0.55,
         zIndex: 0,
-        animation: `float 3s ease-in-out ${delay}s infinite`,
+        animation: driftAnimation(Math.round(delay * 10) + size, delay),
         ...style,
       }}
     />
