@@ -1,0 +1,45 @@
+// Frases do nível fluente: [português, coreano].
+export const FRASES_FLUENTE = {
+  "flu-proverbios": [
+    ["Começar já é metade do caminho","시작이 반이다"],["Onde se planta feijão, nasce feijão (colhe-se o que se planta)","콩 심은 데 콩 나고 팥 심은 데 팥 난다"],
+    ["Falou do tigre, ele aparece (falou do diabo)","호랑이도 제 말 하면 온다"],["Até a viagem de mil léguas começa com um passo","천 리 길도 한 걸음부터"],
+    ["As palavras viram sementes (cuidado com o que diz)","말이 씨가 된다"],["Até uma folha de papel fica mais leve em dupla (a união faz a força)","백지장도 맞들면 낫다"],
+    ["Consertar o estábulo depois de perder a vaca (trancar a porta depois de roubado)","소 잃고 외양간 고친다"],["Água derramada: não adianta chorar","엎질러진 물이다"],
+    ["O barato sai caro","싼 게 비지떡이다"],["A roupa é a asa (a roupa faz a pessoa)","옷이 날개다"],["Sapo no fundo do poço (visão limitada)","우물 안 개구리"],
+    ["Quando as baleias brigam, o camarão se machuca","고래 싸움에 새우 등 터진다"],["Comer bolinho deitado (moleza)","누워서 떡 먹기"],["Comer mingau frio (fácil demais)","식은 죽 먹기"],
+    ["Colher estrelas do céu (quase impossível)","하늘의 별 따기"],["Grão a grão enche o papo","티끌 모아 태산"],["O hábito de criança dura até a velhice","세 살 버릇 여든까지 간다"],
+    ["Dá a doença e dá o remédio (cria o problema e finge ajudar)","병 주고 약 준다"],["Mesmo o caminho conhecido, pergunte","아는 길도 물어 가라"],
+    ["Árvore que vai crescer se vê desde a folha (o talento aparece cedo)","될성부른 나무는 떡잎부터 알아본다"],["Não há árvore que não caia depois de dez machadadas (insista)","열 번 찍어 안 넘어가는 나무 없다"],
+    ["Procurar sopa de arroz no poço (ser impaciente)","우물에 가서 숭늉 찾는다"],["Pérolas só valem enfiadas no fio (de nada serve ter, sem usar)","구슬이 서 말이라도 꿰어야 보배"],
+  ],
+  "flu-sajaseongeo": [
+    ["Transformar desgraça em bênção (há males que vêm para o bem)","전화위복"],["Depois do amargo vem o doce","고진감래"],["De mal a pior (neve sobre geada)","설상가상"],
+    ["Telepatia: de coração a coração","이심전심"],["Ler sutra para orelha de boi (falar em vão)","우이독경"],["Um dia parece três anos (saudade)","일일여삼추"],
+    ["Aprender o novo estudando o antigo","온고지신"],["Variedade de formas e cores","각양각색"],["Coerência do começo ao fim","시종일관"],
+    ["Assistir de braços cruzados","수수방관"],["Ter boca e não ter o que dizer","유구무언"],["Ensinar e aprender crescem juntos","교학상장"],
+    ["Manter o propósito inicial","초지일관"],["Um só corpo e uma só alma","일심동체"],["Colher o que plantou","자업자득"],["Oito ou nove em dez (quase sempre)","십중팔구"],
+    ["Empate: nenhum é melhor","막상막하"],["Diferenças enormes","천차만별"],["Causa e efeito (karma)","인과응보"],["Idas e vindas, reviravoltas","우여곡절"],
+    ["Quase igual","대동소이"],["O certo sempre prevalece","사필귀정"],["Sem pistas (névoa)","오리무중"],["Melhor ainda (flores sobre brocado)","금상첨화"],
+    ["Começo de dragão, fim de cobra","용두사미"],
+  ],
+  "flu-girias": [
+    ["Muito popular, sociável (de 'insider')","인싸"],["Pessoa mais reservada (de 'outsider')","아싸"],["Comer sozinho","혼밥"],["Beber sozinho","혼술"],
+    ["Vídeo de alguém comendo (mukbang)","먹방"],["Restaurante famoso e bom","맛집"],["Vida produtiva e organizada","갓생"],["Lendário, épico","레전드"],
+    ["Bate o desânimo, a ficha cai","현타"],["Dica valiosa","꿀팁"],["Nível máximo, craque","만렙"],["Colapso mental","멘붕"],["Fã obcecado","덕후"],
+    ["Quase namoro (clima de paquera)","썸"],["Depende do caso","케바케"],["Entrar e sair na hora certa","낄끼빠빠"],["Conseguir algo ótimo, achar uma pechincha","득템"],
+    ["Cara lavada, sem maquiagem","쌩얼"],["Respeite meu gosto","취존"],["Equilíbrio entre trabalho e vida","워라밸"],["Coração dispara (de emoção)","심쿵"],["Estilo, vibe","감성"],
+  ],
+  "flu-nativo": [
+    ["É isso mesmo","그러니까요"],["Pois é","그러게요"],["Não tem jeito","어쩔 수 없죠"],["Imagina","그럴 리가요"],["Poxa","아이고"],["Nossa!","어머"],
+    ["Sei lá","글쎄요"],["Tudo bem então","그럼 됐어요"],["Cá entre nós","솔직히 말해서"],["Não é nada","별거 아니에요"],["Já deu","이제 됐어요"],
+    ["Pode deixar","걱정하지 마세요"],["É por aí","그런 셈이죠"],["Tenho que ir","이만 가 볼게요"],["Tá bom","알았어요"],["Mais ou menos","그저 그래요"],
+    ["Fico no aguardo","기다리고 있을게요"],["Foi mal","미안해요"],["Não precisa","괜찮아요"],["Bora","가자"],["Que bom que","다행이에요"],["Ai, que saco","아, 귀찮아"],
+  ],
+  "flu-escrita": [
+    ["Gostaria de discutir esta questão","이 문제에 대해 논의하고자 합니다"],["Apesar de tudo","그럼에도 불구하고"],["Por um lado","한편"],["Além disso (escrita)","아울러"],
+    ["Em suma","요컨대"],["Portanto (escrita)","따라서"],["Isto é","즉"],["Como resultado","그 결과"],["Segundo a pesquisa","연구에 따르면"],
+    ["Pode-se dizer que","~라고 할 수 있다"],["Considera-se que","~로 여겨진다"],["É necessário","~할 필요가 있다"],["Está aumentando","증가하고 있다"],
+    ["Está diminuindo","감소하고 있다"],["Tem como objetivo","~을 목적으로 한다"],["Em comparação com","~에 비해"],["Em primeiro lugar (escrita)","우선"],
+    ["Para tanto","이를 위해"],["Isso demonstra que","이는 ~을 보여 준다"],["Contudo","그러나"],["Por fim","끝으로"],["Espera-se que","~할 것으로 기대된다"],
+  ],
+};

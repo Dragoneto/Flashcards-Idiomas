@@ -1,3 +1,4 @@
+import { GERADOS } from "./cardsGerados";
 import { EXTRAS_KO } from "./decksExtras";
 import { INTERMEDIARIO } from "./nivelIntermediario";
 import { AVANCADO } from "./nivelAvancado";
@@ -184,22 +185,31 @@ const INICIANTE = [
     ...EXTRAS_KO,
 ];
 
+// Junta os cards gerados (scripts/gerar-cards.mjs) ao fim de cada categoria, sem repetir.
+// Ficam no fim para não deslocar o progresso (salvo por posição) dos cards originais.
+const comGerados = (cats) => cats.map((c) => {
+  const extras = GERADOS[c.id];
+  if (!extras) return c;
+  const ja = new Set(c.cards.map((k) => k.target));
+  return { ...c, cards: [...c.cards, ...extras.filter((k) => !ja.has(k.target) && ja.add(k.target))] };
+});
+
 // Níveis — todos liberados. "krdict" é o nível equivalente no dicionário oficial.
 export const NIVEIS = [
   { id: "iniciante", name: "Iniciante", emoji: "🌱", krdict: "level1",
     desc: "Hangul, primeiras palavras e frases de sobrevivência.",
-    categorias: [
+    categorias: comGerados([
       ...BASICO.slice(0, 2),
       ...INICIANTE.slice(0, 1).map((cat) => ({ ...cat, cards: [...cat.cards, ...CUMPRIMENTOS_EXTRAS] })),
       ...BASICO.slice(2),
       ...INICIANTE.slice(1),
-    ] },
+    ]) },
   { id: "intermediario", name: "Intermediário", emoji: "🌿", krdict: "level2",
-    desc: "Ligar ideias, opinar, trabalho, saúde e contar histórias.", categorias: INTERMEDIARIO },
+    desc: "Ligar ideias, opinar, trabalho, saúde e contar histórias.", categorias: comGerados(INTERMEDIARIO) },
   { id: "avancado", name: "Avançado", emoji: "🌳", krdict: "level3",
-    desc: "Nuances, honoríficos, notícias e expressões idiomáticas.", categorias: AVANCADO },
+    desc: "Nuances, honoríficos, notícias e expressões idiomáticas.", categorias: comGerados(AVANCADO) },
   { id: "fluente", name: "Fluente", emoji: "🏆", krdict: "level3",
-    desc: "Provérbios, hanja, gírias e escrita formal.", categorias: FLUENTE },
+    desc: "Provérbios, hanja, gírias e escrita formal.", categorias: comGerados(FLUENTE) },
 ];
 
 export const CATEGORIAS = { ko: NIVEIS.flatMap((n) => n.categorias) };
