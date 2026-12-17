@@ -3,7 +3,8 @@ services:
     name: flashcard-idiomas-backend
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn run:app
+    startCommand: gunicorn run:app --workers 2 --threads 4 --timeout 60
+    healthCheckPath: /health
     envVars:
       - key: JWT_SECRET_KEY
         generateValue: true

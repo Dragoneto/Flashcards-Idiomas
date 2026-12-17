@@ -29,6 +29,11 @@ def create_app():
     app.register_blueprint(cards_bp)
     app.register_blueprint(translate_bp, url_prefix="/translate")
 
+    @app.get("/health")
+    def health():
+        """Sem banco nem JWT: serve para acordar o Render e para pingers de keep-alive."""
+        return {"status": "ok"}, 200
+
     with app.app_context():
         db.create_all()
         _migrate()

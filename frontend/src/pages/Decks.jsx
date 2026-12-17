@@ -38,14 +38,21 @@ export default function Decks() {
   const create = async (e) => {
     e.preventDefault();
     if (!name.trim()) return;
+    // Criação otimista: o deck aparece na hora e é trocado pelo real quando o servidor responde
+    // (uma ida e volta só — antes eram duas: POST e depois GET /decks).
+    const nome = name.trim();
+    const tempId = `tmp-${Date.now()}`;
     setCreating(true);
     setFormError("");
+    setDecks((prev) => [{ id: tempId, name: nome, language, card_count: 0, pending: true }, ...prev]);
+    setName("");
     try {
-      await api.post("/decks", { name: name.trim(), language });
-      setName("");
-      await load();
+      const { data } = await api.post("/decks", { name: nome, language });
+      setDecks((prev) => prev.map((d) => (d.id === tempId ? data : d)));
     } catch {
-      setFormError("Não foi possível criar o deck.");
+      setDecks((prev) => prev.filter((d) => d.id !== tempId));
+      setName(nome);
+      setFormError("Não foi possível criar o deck. Se o servidor estava dormindo, tente de novo.");
     } finally {
       setCreating(false);
     }
@@ -148,8 +155,8 @@ export default function Decks() {
           const style = DECK_STYLES[i % DECK_STYLES.length];
           return (
             <div key={d.id} className="deck-card"
-              style={{ background: style.bg, borderColor: style.border }}
-              onClick={() => navigate(`/decks/${d.id}/cards`)}>
+              style={{ background: style.bg, borderColor: style.border, opacity: d.pending ? 0.6 : 1 }}
+              onClick={() => !d.pending && navigate(`/decks/${d.id}/cards`)}>
 
               {/* Ícone da bandeira */}
               <div style={{ width: 52, height: 52, borderRadius: 14,
@@ -162,13 +169,13 @@ export default function Decks() {
               <div style={{ flex: 1 }}>
                 <p style={{ fontWeight: 900, fontSize: "1.05rem", color: style.border }}>{d.name}</p>
                 <p style={{ color: "var(--muted)", fontSize: "0.82rem", fontWeight: 700, marginTop: 2 }}>
-                  {d.card_count} card{d.card_count !== 1 ? "s" : ""} · {LANG_NAMES[d.language] || d.language}
+                  {d.pending ? "Criando..." : `${d.card_count} card${d.card_count !== 1 ? "s" : ""} · ${LANG_NAMES[d.language] || d.language}`}
                 </p>
               </div>
 
               <button className="btn-danger btn-sm" aria-label={`Apagar deck ${d.name}`}
                 style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}
-                disabled={deleting === d.id}
+                disabled={deleting === d.id || d.pending}
                 onClick={(e) => { e.stopPropagation(); remove(d.id); }}>
                 {deleting === d.id
                   ? <span className="spinner" style={{ width: 14, height: 14 }} />

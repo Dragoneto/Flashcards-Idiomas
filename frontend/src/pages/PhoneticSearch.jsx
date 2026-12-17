@@ -24,7 +24,7 @@ export default function PhoneticSearch() {
     try {
       const { data } = await api.post("/translate/phonetic-search", { text: query.trim() });
       setResults(data);
-    } catch { setError("Não foi possível buscar. Verifique sua conexão."); }
+    } catch { setError("Não foi possível buscar agora. O servidor pode estar acordando, tente de novo em instantes. 😴"); }
     finally { setLoading(false); }
   };
 
@@ -44,10 +44,10 @@ export default function PhoneticSearch() {
             alt="Ouvir" width={70}
             style={{ animation: "float 3s ease-in-out infinite", marginBottom: 8 }} />
           <h1 style={{ fontSize: "1.7rem", fontWeight: 900, color: "var(--orange)" }}>
-            O que eu ouvi?
+            👂 O que eu ouvi?
           </h1>
           <p style={{ color: "var(--muted)", fontWeight: 700, fontSize: "0.88rem", marginTop: 4 }}>
-            Assistindo uma série? Escreva como soa!
+            Assistindo uma série? Escreva como soa! 🎬🍿
           </p>
         </div>
       </div>
@@ -57,7 +57,7 @@ export default function PhoneticSearch() {
         borderRadius: 14, padding: "10px 16px", marginBottom: 12,
         boxShadow: "3px 3px 0px #FF9F43", fontWeight: 800, fontSize: "0.88rem",
         color: "#8C5A00", textAlign: "center", width: "100%" }}>
-        Busca exclusiva para o idioma{" "}
+        🎧 Busca exclusiva para o idioma{" "}
         <Flag code="kr" height={14} />{" "}
         <strong>Coreano</strong>
       </div>
@@ -67,7 +67,7 @@ export default function PhoneticSearch() {
         borderRadius: 14, padding: "10px 16px", marginBottom: 20,
         boxShadow: "3px 3px 0px #FFD93D", fontSize: "0.85rem", fontWeight: 700,
         color: "#854D0E", textAlign: "center", width: "100%" }}>
-        Escreva como você acha que soa!<br />
+        💡 Escreva como você acha que soa!<br />
         <span style={{ fontWeight: 600, opacity: 0.8 }}>Ex: "anyong", "saranghae", "oppa"</span>
       </div>
 
@@ -77,7 +77,7 @@ export default function PhoneticSearch() {
           <input placeholder="Ex: anyong, saranghae, aigoo..."
             value={query} onChange={(e) => setQuery(e.target.value)} required />
           <button className="btn-yellow" type="submit" disabled={loading}>
-            {loading ? <span className="spinner spinner-dark" /> : "Buscar"}
+            {loading ? <span className="spinner spinner-dark" /> : "🔍 Buscar"}
           </button>
         </form>
       </div>
@@ -90,16 +90,16 @@ export default function PhoneticSearch() {
             alt="Sem resultado" width={80}
             style={{ marginBottom: 14, opacity: 0.6, animation: "float 3s ease-in-out infinite" }} />
           <p style={{ fontWeight: 900, fontSize: "1.05rem" }}>
-            Nenhuma alternativa para "{results.query}"
+            🤔 Nenhuma alternativa para "{results.query}"
           </p>
-          <p style={{ color: "var(--muted)", marginTop: 4 }}>Tente escrever de outro jeito!</p>
+          <p style={{ color: "var(--muted)", marginTop: 4 }}>Tente escrever de outro jeito! ✏️</p>
         </div>
       )}
 
       {results && results.results.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%" }}>
           <p style={{ textAlign: "center", color: "var(--muted)", fontWeight: 800, fontSize: "0.88rem" }}>
-            {results.results.length} alternativa{results.results.length > 1 ? "s" : ""} para{" "}
+            🎉 {results.results.length} alternativa{results.results.length > 1 ? "s" : ""} para{" "}
             <strong>"{results.query}"</strong>
           </p>
 
@@ -113,7 +113,7 @@ export default function PhoneticSearch() {
               {i === 0 && (
                 <span className="badge badge-yellow"
                   style={{ position: "absolute", top: 12, right: 12 }}>
-                  mais provável
+                  ⭐ mais provável
                 </span>
               )}
 
@@ -151,7 +151,7 @@ export default function PhoneticSearch() {
                 </div>
               ) : (
                 <p style={{ color: "var(--muted)", fontSize: "0.82rem", fontWeight: 700 }}>
-                  Tradução não encontrada
+                  🙈 Tradução não encontrada
                 </p>
               )}
             </div>

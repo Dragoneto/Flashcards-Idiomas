@@ -9,6 +9,12 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || (isLocal ? "http://localhost:5000" : PROD_API),
 });
 
+// Acorda o backend (Render grátis dorme após ~15 min sem uso) assim que o site abre,
+// enquanto a pessoa ainda está lendo a tela de login. Falha silenciosa.
+if (!isLocal || import.meta.env.VITE_API_URL) {
+  fetch(`${api.defaults.baseURL}/health`, { cache: "no-store" }).catch(() => {});
+}
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) config.headers.Authorization = `Bearer ${token}`;

@@ -5,10 +5,15 @@ import { Flag, IconArrowLeft } from "../components/Icons";
 import { PageBackground } from "../components/PageBackground";
 
 const EXAMPLES = [
-  { latin: "annyeong",     hangul: "안녕" },
-  { latin: "hanguk",       hangul: "한국" },
-  { latin: "saranghae",    hangul: "사랑해" },
-  { latin: "gamsahamnida", hangul: "감사합니다" },
+  { latin: "annyeong",     hangul: "안녕",       emoji: "👋" },
+  { latin: "hanguk",       hangul: "한국",       emoji: "🏯" },
+  { latin: "saranghae",    hangul: "사랑해",     emoji: "❤️" },
+  { latin: "gamsahamnida", hangul: "감사합니다", emoji: "🙏" },
+  { latin: "mul",          hangul: "물",         emoji: "💧" },
+  { latin: "bap",          hangul: "밥",         emoji: "🍚" },
+  { latin: "goyangi",      hangul: "고양이",     emoji: "🐱" },
+  { latin: "chingu",       hangul: "친구",       emoji: "🧑‍🤝‍🧑" },
+  { latin: "hakgyo",       hangul: "학교",       emoji: "🏫" },
 ];
 
 export default function HangulTool() {
@@ -23,7 +28,7 @@ export default function HangulTool() {
     try {
       const { data } = await api.post("/translate/hangul", { text: input.trim() });
       setResult(data);
-    } catch { setError("Não foi possível converter. Verifique sua conexão."); }
+    } catch { setError("Não foi possível converter agora. O servidor pode estar acordando, tente de novo em instantes. 😴"); }
     finally { setLoading(false); }
   };
 
@@ -43,10 +48,10 @@ export default function HangulTool() {
             alt="Hangul" width={70}
             style={{ animation: "float 3s ease-in-out infinite", marginBottom: 8 }} />
           <h1 style={{ fontSize: "1.7rem", fontWeight: 900, color: "var(--teal)" }}>
-            Romanização para Hangul
+            🔤 Romanização para Hangul
           </h1>
           <p style={{ color: "var(--muted)", fontWeight: 700, fontSize: "0.88rem", marginTop: 4 }}>
-            Digite a pronúncia e veja em coreano!
+            Digite a pronúncia e veja em coreano! ✨
           </p>
         </div>
       </div>
@@ -56,7 +61,7 @@ export default function HangulTool() {
           <input placeholder="Ex: annyeong" value={input}
             onChange={(e) => setInput(e.target.value)} required />
           <button className="btn-teal" type="submit" disabled={loading}>
-            {loading ? <span className="spinner" /> : "Converter"}
+            {loading ? <span className="spinner" /> : "🪄 Converter"}
           </button>
         </form>
       </div>
@@ -67,30 +72,31 @@ export default function HangulTool() {
         <div className="card" style={{ marginBottom: 20,
           background: "linear-gradient(135deg,#CCFBF1,#99F6E4)", border: "2.5px solid #2D9E97" }}>
           <p style={{ color: "#0F766E", fontSize: "0.88rem", fontWeight: 800, marginBottom: 8 }}>
-            Você digitou: <strong>{result.original}</strong>
+            ✍️ Você digitou: <strong>{result.original}</strong>
           </p>
           <p style={{ fontSize: "4rem", fontWeight: 900, color: "#0F766E", lineHeight: 1 }}>
             {result.hangul}
           </p>
           <p style={{ color: "var(--muted)", fontSize: "0.76rem", fontWeight: 700, marginTop: 10 }}>
-            via Google Input Tools
+            🌐 via Google Input Tools
           </p>
         </div>
       )}
 
       <div className="card">
         <p style={{ fontWeight: 900, marginBottom: 14, color: "var(--teal)" }}>
-          Exemplos — clique para testar:
+          🎯 Exemplos — clique para testar:
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {EXAMPLES.map(({ latin, hangul }) => (
+          {EXAMPLES.map(({ latin, hangul, emoji }) => (
             <button key={latin}
               style={{ display: "flex", justifyContent: "space-between", alignItems: "center",
                 borderRadius: 14, padding: "12px 18px", background: "#F0FDFA",
                 border: "2.5px solid #2D9E97", boxShadow: "3px 3px 0px #2D9E97",
                 cursor: "pointer", fontFamily: "inherit", fontWeight: 800 }}
               onClick={() => setInput(latin)}>
-              <code style={{ fontWeight: 900, color: "#0F766E" }}>{latin}</code>
+              <span style={{ fontSize: "1.6rem" }}>{emoji}</span>
+              <code style={{ fontWeight: 900, color: "#0F766E", flex: 1, textAlign: "left", marginLeft: 12 }}>{latin}</code>
               <span style={{ fontSize: "1.5rem", color: "#0F766E" }}>{hangul}</span>
             </button>
           ))}
