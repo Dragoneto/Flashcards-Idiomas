@@ -1,74 +1,136 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { IconArrowLeft, IconSearch, IconVolume, IconTrash } from "../components/Icons";
 import { PageBackground } from "../components/PageBackground";
 import { lerMinhas, salvarMinhas, falar } from "../data/progresso";
 import { romanizar } from "../data/romanizar";
+import { NIVEIS as NIVEIS_DECKS } from "../data/decksProntos";
 
 const NIVEIS = [
   { v: "all", label: "Todos os níveis" },
-  { v: "level1", label: "Iniciante (초급)" },
-  { v: "level2", label: "Intermediário (중급)" },
-  { v: "level3", label: "Avançado / Fluente (고급)" },
+  { v: "level1", label: "Iniciante" },
+  { v: "level2", label: "Intermediário" },
+  { v: "level3", label: "Avançado / Fluente" },
 ];
-const GRADE_PT = { "초급": "Iniciante", "중급": "Intermediário", "고급": "Avançado" };
-const SILABAS = ["가","나","다","마","바","사","아","자","하","고","노","도","모","보","소","오","조",
-  "구","무","부","수","우","주","기","시","이","지","학","한","일","생","물","친","전","문","공","대","운","음","말","눈","손"];
+const NOME_NIVEL = { level1: "Iniciante", level2: "Intermediário", level3: "Avançado" };
+const TEM_HANGUL = /[가-힣]/;
+const WIKI = "https://en.wiktionary.org";
+
+// Lista própria: todas as palavras/frases dos decks do app, por nível.
+const LISTA = (() => {
+  const vistos = new Set();
+  const out = [];
+  for (const nv of NIVEIS_DECKS) {
+    for (const cat of nv.categorias) {
+      for (const c of cat.cards) {
+        if (!c.target || vistos.has(c.target)) continue;
+        vistos.add(c.target);
+        out.push({
+          code: c.target, word: c.target, pt: c.pt,
+          phonetic: c.phonetic || romanizar(c.target),
+          example: c.example || "", exampleTranslation: c.exampleTranslation || "",
+          tip: c.tip || "", nivel: nv.krdict, fonte: "local",
+        });
+      }
+    }
+  }
+  return out;
+})();
+
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const embaralhar = (arr) => [...arr].sort(() => Math.random() - 0.5);
+const limpaHtml = (h = "") => {
+  const d = document.createElement("div");
+  d.innerHTML = h;
+  d.querySelectorAll("style,script").forEach((e) => e.remove());
+  return d.textContent.replace(/\s+/g, " ").trim();
+};
+
+async function traduzir(texto) {
+  try {
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=en|pt-BR`);
+    const j = await r.json();
+    const t = j?.responseData?.translatedText;
+    return t && !/MYMEMORY|QUERY LENGTH/i.test(t) ? t : "";
+  } catch { return ""; }
+}
+
+async function buscarWiktionary(termo) {
+  const sr = await fetch(`${WIKI}/w/api.php?action=opensearch&format=json&origin=*&limit=10&namespace=0&search=${encodeURIComponent(termo)}`);
+  const titulos = ((await sr.json())[1] || []).filter((t) => TEM_HANGUL.test(t)).slice(0, 6);
+  const res = await Promise.all(titulos.map(async (t) => {
+    try {
+      const r = await fetch(`${WIKI}/api/rest_v1/page/definition/${encodeURIComponent(t)}`);
+      if (!r.ok) return null;
+      const ko = (await r.json()).ko;
+      if (!ko?.length) return null;
+      const defs = ko.flatMap((e) => (e.definitions || []).slice(0, 2).map((d) => limpaHtml(d.definition)))
+        .filter(Boolean).slice(0, 3);
+      if (!defs.length) return null;
+      const en = defs.join("; ");
+      const pt = await traduzir(en);
+      return {
+        code: t, word: t, en, pt: pt || en, phonetic: romanizar(t),
+        example: "", exampleTranslation: "", tip: ko[0].partOfSpeech || "", fonte: "wiktionary",
+      };
+    } catch { return null; }
+  }));
+  return res.filter(Boolean);
+}
 
 export default function Dicionario() {
-  const [q, setQ]           = useState("");
+  const [q, setQ] = useState("");
   const [params] = useSearchParams();
-  const [nivel, setNivel]   = useState(() => NIVEIS.some((n) => n.v === params.get("nivel")) ? params.get("nivel") : "level1");
-  const [itens, setItens]   = useState([]);
+  const [nivel, setNivel] = useState(() => NIVEIS.some((n) => n.v === params.get("nivel")) ? params.get("nivel") : "level1");
+  const [itens, setItens] = useState([]);
   const [carregando, setCarregando] = useState(false);
-  const [erro, setErro]     = useState("");
+  const [erro, setErro] = useState("");
   const [minhas, setMinhas] = useState(() => lerMinhas());
-  const [adicionando, setAdicionando] = useState(null);
 
-  const buscar = async (termo, method) => {
-    if (!termo.trim()) return;
-    setCarregando(true); setErro(""); setItens([]);
-    try {
-      const params = new URLSearchParams({ q: termo.trim(), level: nivel, method, num: "20" });
-      const r = await fetch(`/api/krdict?${params}`);
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "Erro ao buscar");
-      setItens(j.items || []);
-      if (!j.items?.length) setErro("Nenhuma palavra encontrada. Tente outra busca ou outro nível.");
-    } catch (e) {
-      setErro(e.message || "Não foi possível consultar o dicionário.");
-    } finally {
-      setCarregando(false);
-    }
+  const doNivel = (n) => LISTA.filter((w) => n === "all" || w.nivel === n);
+
+  const sortear = (n = nivel) => {
+    setErro(""); setQ("");
+    setItens(embaralhar(doNivel(n)).slice(0, 12));
   };
 
-  const sortear = () => {
-    const s = SILABAS[Math.floor(Math.random() * SILABAS.length)];
-    setQ(s);
-    buscar(s, "start");
+  useEffect(() => { sortear(nivel); /* eslint-disable-next-line */ }, []);
+
+  const buscar = async (termo) => {
+    const t = termo.trim();
+    if (!t) return;
+    setErro(""); setCarregando(true);
+    const nt = norm(t);
+    const locais = doNivel(nivel).filter((w) => w.word.includes(t) || norm(w.pt).includes(nt)).slice(0, 20);
+    setItens(locais);
+    let extras = [];
+    if (TEM_HANGUL.test(t)) {
+      try {
+        extras = (await buscarWiktionary(t)).filter((w) => !locais.some((l) => l.code === w.code));
+      } catch {
+        if (!locais.length) setErro("Não foi possível consultar o Wiktionary agora. Tente de novo.");
+      }
+    }
+    const todos = [...locais, ...extras];
+    setItens(todos);
+    if (!todos.length && !erro) {
+      setErro(TEM_HANGUL.test(t)
+        ? "Nenhuma palavra encontrada."
+        : "Nada na lista do app. Para buscar qualquer palavra, digite em coreano (use o conversor Hangul).");
+    }
+    setCarregando(false);
   };
 
   const jaTenho = (w) => minhas.some((m) => m.code === w.code);
 
-  const adicionar = async (w) => {
-    setAdicionando(w.code);
-    let exemplo = "";
-    try {
-      const j = await (await fetch(`/api/krdict?code=${encodeURIComponent(w.code)}`)).json();
-      exemplo = j.examples?.[0] || "";
-    } catch { /* sem exemplo, tudo bem */ }
-    const dicas = [w.pos, GRADE_PT[w.grade] && `nível ${GRADE_PT[w.grade]}`, w.en && `inglês: ${w.en}`].filter(Boolean);
+  const adicionar = (w) => {
     const card = {
-      code: w.code,
-      pt: w.pt || w.en || w.word,
-      target: w.word,
-      phonetic: romanizar(w.pronunciation || w.word),
-      example: exemplo,
-      exampleTranslation: "",
-      tip: dicas.join(" · ") + (w.definitionKo ? ` — ${w.definitionKo}` : ""),
+      code: w.code, pt: w.pt, target: w.word, phonetic: w.phonetic,
+      example: w.example, exampleTranslation: w.exampleTranslation,
+      tip: w.tip + (w.en && w.fonte === "wiktionary" ? ` · inglês: ${w.en}` : ""),
     };
     const novo = [...minhas, card];
-    setMinhas(novo); salvarMinhas(novo); setAdicionando(null);
+    setMinhas(novo); salvarMinhas(novo);
   };
 
   const remover = (code) => {
@@ -96,28 +158,29 @@ export default function Dicionario() {
       <div style={{ textAlign: "center", marginBottom: 18 }}>
         <h1 style={{ fontSize: "2rem", fontWeight: 900, color: "var(--purple)" }}>Dicionário de coreano</h1>
         <p style={{ color: "var(--muted)", fontWeight: 700, fontSize: "0.9rem", marginTop: 4 }}>
-          Dados do 한국어기초사전 (Instituto Nacional da Língua Coreana)
+          Lista do app por nível + Wiktionary (busca livre), traduzido com MyMemory
         </p>
       </div>
 
       <div className="card" style={{ marginBottom: 20 }}>
-        <form onSubmit={(e) => { e.preventDefault(); buscar(q, "include"); }}
+        <form onSubmit={(e) => { e.preventDefault(); buscar(q); }}
           style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <input lang="ko" placeholder="Digite em coreano (ex: 사랑, 학교)" value={q}
+          <input placeholder="Coreano ou português (ex: 사랑, escola)" value={q}
             onChange={(e) => setQ(e.target.value)} />
-          <select value={nivel} onChange={(e) => setNivel(e.target.value)}>
+          <select value={nivel} onChange={(e) => { setNivel(e.target.value); if (!q.trim()) sortear(e.target.value); }}>
             {NIVEIS.map((n) => <option key={n.v} value={n.v}>{n.label}</option>)}
           </select>
           <div style={{ display: "flex", gap: 8 }}>
             <button className="btn-primary" type="submit" disabled={carregando} style={{ flex: 1, display: "flex", gap: 6, alignItems: "center", justifyContent: "center" }}>
               <IconSearch size={16} color="#fff" /> Buscar
             </button>
-            <button className="btn-yellow" type="button" disabled={carregando} onClick={sortear} style={{ flex: 1 }}>
-              🎲 Sortear palavras
+            <button className="btn-yellow" type="button" disabled={carregando} onClick={() => sortear()} style={{ flex: 1 }}>
+              Sortear palavras
             </button>
           </div>
           <p style={{ fontSize: "0.78rem", color: "var(--muted)", fontWeight: 700 }}>
             Não sabe digitar em coreano? Use <Link to="/hangul" style={{ color: "var(--purple)" }}>o conversor Hangul</Link> ou o botão de sortear.
+            O filtro de nível vale só para a lista do app.
           </p>
         </form>
       </div>
@@ -127,24 +190,25 @@ export default function Dicionario() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {itens.map((w) => (
-          <div key={w.code} className="card" style={{ textAlign: "left", padding: "16px 18px" }}>
+          <div key={`${w.fonte}-${w.code}`} className="card" style={{ textAlign: "left", padding: "16px 18px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span lang="ko" style={{ fontSize: "1.6rem", fontWeight: 900, color: "var(--purple)" }}>{w.word}</span>
+              <span lang="ko" style={{ fontSize: "1.5rem", fontWeight: 900, color: "var(--purple)" }}>{w.word}</span>
               <button className="btn-secondary btn-icon" aria-label="Ouvir" onClick={() => falar(w.word, "ko-KR")}>
                 <IconVolume size={15} />
               </button>
-              <span style={{ marginLeft: "auto" }} className="badge badge-yellow">{GRADE_PT[w.grade] || w.grade || "—"}</span>
+              <span style={{ marginLeft: "auto" }} className="badge badge-yellow">
+                {w.fonte === "wiktionary" ? "Wiktionary" : NOME_NIVEL[w.nivel]}
+              </span>
             </div>
             <p style={{ fontStyle: "italic", fontWeight: 700, color: "var(--muted)", fontSize: "0.85rem" }}>
-              [{romanizar(w.pronunciation || w.word)}] · {w.pos}
+              [{w.phonetic}]{w.fonte === "wiktionary" && w.tip ? ` · ${w.tip}` : ""}
             </p>
-            <p style={{ fontWeight: 900, marginTop: 6 }}>{w.pt || w.en || "(sem tradução)"}</p>
-            {w.en && w.pt && <p style={{ fontSize: "0.8rem", color: "var(--muted)", fontWeight: 700 }}>inglês: {w.en}</p>}
-            {w.definitionKo && <p lang="ko" style={{ fontSize: "0.82rem", marginTop: 4 }}>{w.definitionKo}</p>}
+            <p style={{ fontWeight: 900, marginTop: 6 }}>{w.pt}</p>
+            {w.en && w.en !== w.pt && <p style={{ fontSize: "0.8rem", color: "var(--muted)", fontWeight: 700 }}>inglês: {w.en}</p>}
+            {w.example && <p lang="ko" style={{ fontSize: "0.82rem", marginTop: 4 }}>{w.example}</p>}
             <button className={jaTenho(w) ? "btn-secondary btn-sm" : "btn-green btn-sm"}
-              style={{ marginTop: 10 }} disabled={jaTenho(w) || adicionando === w.code}
-              onClick={() => adicionar(w)}>
-              {jaTenho(w) ? "✓ Já está nos seus cards" : adicionando === w.code ? "Adicionando…" : "+ Adicionar aos meus cards"}
+              style={{ marginTop: 10 }} disabled={jaTenho(w)} onClick={() => adicionar(w)}>
+              {jaTenho(w) ? "Já está nos seus cards" : "+ Adicionar aos meus cards"}
             </button>
           </div>
         ))}

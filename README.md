@@ -6,6 +6,7 @@ O sistema integra três serviços distintos:
 - **Backend (Flask):** API REST própria com autenticação JWT, gerenciamento de decks e cards.
 - **MyMemory API:** Serviço externo de tradução automática — consumido a cada novo card criado.
 - **Google Input Tools API:** Serviço externo do Google IME — converte romanização latina em caracteres Hangul em tempo real.
+- **Wiktionary API (MediaWiki):** Serviço externo usado no dicionário do app para buscar definições de qualquer palavra coreana, sem chave de API (traduzidas para PT via MyMemory).
 - **Frontend (React/Vite):** Interface web para criar, revisar e gerenciar flashcards, e acessar a ferramenta de conversão Hangul.
 
 ---
@@ -125,7 +126,7 @@ npm run dev
 4. O `vercel.json` já configura o rewrite para SPA
 
 **Links de produção:**
-- Backend: `https://flashcard-idiomas.onrender.com`
+- Backend: `https://flashcards-idiomas.onrender.com`
 - Frontend: `https://flashcard-idiomas.vercel.app`
 
 ---

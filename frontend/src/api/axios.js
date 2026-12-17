@@ -1,7 +1,12 @@
 import axios from "axios";
 
+// Em produção usa o backend do Render; localmente, o Flask em localhost:5000.
+// VITE_API_URL (Vercel) sobrescreve ambos.
+const PROD_API = "https://flashcards-idiomas.onrender.com";
+const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000",
+  baseURL: import.meta.env.VITE_API_URL || (isLocal ? "http://localhost:5000" : PROD_API),
 });
 
 api.interceptors.request.use((config) => {
