@@ -5,12 +5,29 @@ import { PageBackground } from "../components/PageBackground";
 import { IDIOMAS_PRONTOS, categoriasCom } from "../data/decksProntos";
 import { lerSabidos, salvarSabidos, falar } from "../data/progresso";
 
+const TAM_RODADA = 10;
+const embaralhar = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+// Rodada de ritmo constante: até 10 cards, priorizando os que você ainda não domina
+// e completando com revisão dos que já domina.
+function montarRodada(total, sabidos) {
+  const todos = Array.from({ length: total }, (_, i) => i);
+  const novos = embaralhar(todos.filter((i) => !sabidos.includes(i)));
+  const revisao = embaralhar(todos.filter((i) => sabidos.includes(i)));
+  const fila = [...novos, ...revisao].slice(0, TAM_RODADA);
+  return { fila: embaralhar(fila), novos: fila.filter((i) => !sabidos.includes(i)).length };
+}
+
 export default function EstudoPronto() {
   const { lang, cat } = useParams();
   const idioma = IDIOMAS_PRONTOS[lang];
   const [categoria] = useState(() => categoriasCom(lang).find((c) => c.id === cat));
 
-  const [fila, setFila]       = useState(() => categoria ? categoria.cards.map((_, i) => i) : []);
+  const [rodada, setRodada]   = useState(() => categoria ? montarRodada(categoria.cards.length, lerSabidos(lang, cat)) : { fila: [], novos: 0 });
+  const fila = rodada.fila;
   const [pos, setPos]         = useState(0);
   const [virado, setVirado]   = useState(false);
   const [sabidos, setSabidos] = useState(() => lerSabidos(lang, cat));
@@ -40,7 +57,7 @@ export default function EstudoPronto() {
   };
 
   const recomecar = (indices) => {
-    setFila(indices);
+    setRodada({ fila: embaralhar(indices), novos: indices.filter((i) => !sabidos.includes(i)).length });
     setErrados([]);
     setPos(0);
     setVirado(false);
@@ -65,6 +82,9 @@ export default function EstudoPronto() {
         <>
           <p style={{ textAlign: "center", fontWeight: 800, color: "var(--muted)", marginBottom: 10 }}>
             {pos + 1} de {fila.length}
+            <span style={{ fontSize: "0.78rem", marginLeft: 8 }}>
+              ({rodada.novos} {rodada.novos === 1 ? "novo" : "novos"} · {fila.length - rodada.novos} revisão)
+            </span>
           </p>
           <div style={{ height: 8, background: "#fff", borderRadius: 999, marginBottom: 18,
             border: "2px solid var(--dark)", overflow: "hidden" }}>
@@ -158,9 +178,15 @@ export default function EstudoPronto() {
                 Revisar as {errados.length} que errei
               </button>
             )}
-            <button className="btn-primary" onClick={() => recomecar(categoria.cards.map((_, i) => i))}>
-              Estudar tudo de novo
+            <button className="btn-primary" onClick={() => {
+              const r = montarRodada(categoria.cards.length, sabidos);
+              setRodada(r); setErrados([]); setPos(0); setVirado(false);
+            }}>
+              {sabidos.length >= categoria.cards.length ? "Rodada de revisão" : "Próxima rodada"}
             </button>
+            <p style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--muted)" }}>
+              {sabidos.length} de {categoria.cards.length} cards dominados nesta categoria
+            </p>
             <Link to="/prontos"><button className="btn-secondary" style={{ width: "100%" }}>Outras categorias</button></Link>
           </div>
         </div>

@@ -1,4 +1,7 @@
 import { EXTRAS_KO } from "./decksExtras";
+import { INTERMEDIARIO } from "./nivelIntermediario";
+import { AVANCADO } from "./nivelAvancado";
+import { FLUENTE } from "./nivelFluente";
 import { lerMinhas } from "./progresso";
 
 // Decks prontos — conteúdo estático, funciona sem login e sem backend.
@@ -16,8 +19,7 @@ export const IDIOMAS_PRONTOS = {
   },
 };
 
-export const CATEGORIAS = {
-  ko: [
+const INICIANTE = [
     {
       id: "cumprimentos",
       name: "Cumprimentos",
@@ -179,8 +181,22 @@ export const CATEGORIAS = {
       ],
     },
     ...EXTRAS_KO,
-  ],
-};
+];
+
+// Níveis — todos liberados. "krdict" é o nível equivalente no dicionário oficial.
+export const NIVEIS = [
+  { id: "iniciante", name: "Iniciante", emoji: "🌱", krdict: "level1",
+    desc: "Frases de sobrevivência e do dia a dia.", categorias: INICIANTE },
+  { id: "intermediario", name: "Intermediário", emoji: "🌿", krdict: "level2",
+    desc: "Ligar ideias, opinar, trabalho, saúde e contar histórias.", categorias: INTERMEDIARIO },
+  { id: "avancado", name: "Avançado", emoji: "🌳", krdict: "level3",
+    desc: "Nuances, honoríficos, notícias e expressões idiomáticas.", categorias: AVANCADO },
+  { id: "fluente", name: "Fluente", emoji: "🏆", krdict: "level3",
+    desc: "Provérbios, hanja, gírias e escrita formal.", categorias: FLUENTE },
+];
+
+export const CATEGORIAS = { ko: NIVEIS.flatMap((n) => n.categorias) };
+export const nivelDaCategoria = (id) => NIVEIS.find((n) => n.categorias.some((c) => c.id === id));
 
 // Categoria dinâmica com as palavras salvas do dicionário
 export const CATEGORIA_MINHAS = {

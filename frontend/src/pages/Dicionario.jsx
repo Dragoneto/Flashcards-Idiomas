@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { IconArrowLeft, IconSearch, IconVolume, IconTrash } from "../components/Icons";
 import { PageBackground } from "../components/PageBackground";
 import { lerMinhas, salvarMinhas, falar } from "../data/progresso";
@@ -9,7 +9,7 @@ const NIVEIS = [
   { v: "all", label: "Todos os níveis" },
   { v: "level1", label: "Iniciante (초급)" },
   { v: "level2", label: "Intermediário (중급)" },
-  { v: "level3", label: "Avançado (고급)" },
+  { v: "level3", label: "Avançado / Fluente (고급)" },
 ];
 const GRADE_PT = { "초급": "Iniciante", "중급": "Intermediário", "고급": "Avançado" };
 const SILABAS = ["가","나","다","마","바","사","아","자","하","고","노","도","모","보","소","오","조",
@@ -17,7 +17,8 @@ const SILABAS = ["가","나","다","마","바","사","아","자","하","고","�
 
 export default function Dicionario() {
   const [q, setQ]           = useState("");
-  const [nivel, setNivel]   = useState("level1");
+  const [params] = useSearchParams();
+  const [nivel, setNivel]   = useState(() => NIVEIS.some((n) => n.v === params.get("nivel")) ? params.get("nivel") : "level1");
   const [itens, setItens]   = useState([]);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro]     = useState("");
