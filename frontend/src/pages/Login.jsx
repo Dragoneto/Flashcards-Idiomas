@@ -103,6 +103,12 @@ export default function Login() {
             Cadastre-se grátis!
           </Link>
         </p>
+
+        <Link to="/prontos">
+          <button className="btn-yellow" type="button" style={{ width: "100%", marginTop: 14 }}>
+            Estudar coreano sem conta →
+          </button>
+        </Link>
       </div>
     </div>
   );

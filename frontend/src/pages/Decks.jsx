@@ -87,6 +87,11 @@ export default function Decks() {
 
       {/* ── Nav ── */}
       <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginBottom: 20 }}>
+        <Link to="/prontos">
+          <button className="btn-coral btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <img src={DECO_IMGS.book} alt="" width={13} /> Decks prontos
+          </button>
+        </Link>
         <Link to="/hangul">
           <button className="btn-teal btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}>
             <Flag code="kr" height={13} /> Hangul

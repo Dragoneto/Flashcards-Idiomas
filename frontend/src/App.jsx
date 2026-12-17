@@ -5,6 +5,8 @@ import Decks from "./pages/Decks";
 import Cards from "./pages/Cards";
 import HangulTool from "./pages/HangulTool";
 import PhoneticSearch from "./pages/PhoneticSearch";
+import Prontos from "./pages/Prontos";
+import EstudoPronto from "./pages/EstudoPronto";
 
 function PrivateRoute({ children }) {
   return localStorage.getItem("token") ? children : <Navigate to="/login" replace />;
@@ -19,6 +21,8 @@ export default function App() {
       <Route path="/decks/:id/cards" element={<PrivateRoute><Cards /></PrivateRoute>} />
       <Route path="/hangul" element={<PrivateRoute><HangulTool /></PrivateRoute>} />
       <Route path="/phonetic" element={<PrivateRoute><PhoneticSearch /></PrivateRoute>} />
+      <Route path="/prontos" element={<Prontos />} />
+      <Route path="/prontos/:lang/:cat" element={<EstudoPronto />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

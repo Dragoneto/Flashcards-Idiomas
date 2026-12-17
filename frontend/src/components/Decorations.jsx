@@ -20,3 +20,24 @@ export const DECO_IMGS = {
   ramen:   "https://cdn-icons-png.flaticon.com/128/3480/3480823.png",
   diamond: "https://cdn-icons-png.flaticon.com/128/2210/2210256.png",
 };
+
+// Imagem decorativa flutuante (usada no Login)
+export function FloatImg({ src, size = 40, delay = 0, style = {} }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden
+      width={size}
+      height={size}
+      style={{
+        pointerEvents: "none",
+        userSelect: "none",
+        opacity: 0.55,
+        zIndex: 0,
+        animation: `float 3s ease-in-out ${delay}s infinite`,
+        ...style,
+      }}
+    />
+  );
+}
