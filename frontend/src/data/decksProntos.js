@@ -1,3 +1,5 @@
+import { EXTRAS_KO } from "./decksExtras";
+
 // Decks prontos — conteúdo estático, funciona sem login e sem backend.
 // Cada card: pt (frente), target (idioma), phonetic (romanização),
 // example + exampleTranslation (frase de uso) e tip (dica cultural/de uso).
@@ -175,5 +177,6 @@ export const CATEGORIAS = {
           tip: "Troque o alimento: 새우 (camarão), 우유 (leite), 밀 (trigo)." },
       ],
     },
+    ...EXTRAS_KO,
   ],
 };
