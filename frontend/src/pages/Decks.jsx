@@ -4,6 +4,8 @@ import api from "../api/axios";
 import { Flag, IconTrash, IconLogout, IconSearch, LANG_FLAGS, LANG_NAMES } from "../components/Icons";
 import { DECO_IMGS } from "../components/Decorations";
 import { PageBackground } from "../components/PageBackground";
+import PainelEstudo from "../components/PainelEstudo";
+import { sincronizar } from "../data/srs";
 
 const DECK_STYLES = [
   { bg: "#FFE0E0", accent: "#FF6B6B", border: "#CC4444" },
@@ -21,6 +23,7 @@ export default function Decks() {
   const [deleting, setDeleting]   = useState(null);
   const [fetchError, setFetchError] = useState("");
   const [formError, setFormError]   = useState("");
+  const [syncV, setSyncV] = useState(0);
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
@@ -33,7 +36,7 @@ export default function Decks() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); sincronizar().then(() => setSyncV((v) => v + 1)); }, [load]);
 
   const create = async (e) => {
     e.preventDefault();
@@ -118,6 +121,8 @@ export default function Decks() {
           <IconLogout size={13} /> Sair
         </button>
       </div>
+
+      <PainelEstudo key={syncV} compacto />
 
       {/* ── Criar deck ── */}
       <div className="card" style={{ marginBottom: 24, background: "linear-gradient(135deg, #F3E8FF, #EDE9FE)" }}>

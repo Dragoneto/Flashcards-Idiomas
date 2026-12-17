@@ -8,6 +8,8 @@ import PhoneticSearch from "./pages/PhoneticSearch";
 import Prontos from "./pages/Prontos";
 import EstudoPronto from "./pages/EstudoPronto";
 import Dicionario from "./pages/Dicionario";
+import Revisar from "./pages/Revisar";
+import EstudoDeck from "./pages/EstudoDeck";
 
 function PrivateRoute({ children }) {
   return localStorage.getItem("token") ? children : <Navigate to="/login" replace />;
@@ -26,6 +28,8 @@ export default function App() {
       <Route path="/prontos/:lang/:cat" element={<EstudoPronto />} />
       <Route path="/estudar/:nivel" element={<EstudoPronto />} />
       <Route path="/dicionario" element={<Dicionario />} />
+      <Route path="/revisar" element={<Revisar />} />
+      <Route path="/decks/:id/estudar" element={<PrivateRoute><EstudoDeck /></PrivateRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

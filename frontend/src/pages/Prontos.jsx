@@ -99,6 +99,9 @@ export default function Prontos() {
           <Link to={`/dicionario?nivel=${nivel.krdict}`} style={{ flex: 1 }}>
             <button className="btn-teal btn-sm" style={{ width: "100%" }}>Dicionário</button>
           </Link>
+          <Link to="/revisar" style={{ flex: 1 }}>
+            <button className="btn-primary btn-sm" style={{ width: "100%" }}>Estudo de hoje</button>
+          </Link>
         </div>
       </div>
 

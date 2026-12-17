@@ -11,7 +11,11 @@ jwt = JWTManager()
 def create_app():
     app = Flask(__name__)
 
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///flashcards.db")
+    url = os.getenv("DATABASE_URL", "sqlite:///flashcards.db")
+    if url.startswith("postgres://"):  # Render/Heroku usam esse prefixo; o SQLAlchemy exige postgresql://
+        url = "postgresql://" + url[len("postgres://"):]
+    app.config["SQLALCHEMY_DATABASE_URI"] = url
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "dev-secret-change-in-prod")
 
@@ -23,11 +27,13 @@ def create_app():
     from app.decks import decks_bp
     from app.cards import cards_bp
     from app.translate import translate_bp
+    from app.study import study_bp
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(decks_bp, url_prefix="/decks")
     app.register_blueprint(cards_bp)
     app.register_blueprint(translate_bp, url_prefix="/translate")
+    app.register_blueprint(study_bp, url_prefix="/study")
 
     @app.get("/health")
     def health():
@@ -47,8 +53,15 @@ def _migrate():
     engine = db.engine
     inspector = inspect(engine)
 
+    tabelas = inspector.get_table_names()
+    # Coluna da meta diária em bancos criados antes da versão 2.0
+    if "user" in tabelas and "meta_diaria" not in [c["name"] for c in inspector.get_columns("user")]:
+        with engine.connect() as conn:
+            conn.execute(text('ALTER TABLE "user" ADD COLUMN meta_diaria INTEGER NOT NULL DEFAULT 10'))
+            conn.commit()
+
     # Guard: table might not exist yet on first run (db.create_all handles it)
-    if "card" not in inspector.get_table_names():
+    if "card" not in tabelas:
         return
 
     existing = [c["name"] for c in inspector.get_columns("card")]

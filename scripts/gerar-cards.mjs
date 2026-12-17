@@ -14,6 +14,7 @@ import { VOCABULARIO } from "./sementes/vocabulario.mjs";
 import { FRASES_BASICO } from "./sementes/frases-basico.mjs";
 import { FRASES_INTERMEDIARIO, FRASES_AVANCADO } from "./sementes/frases-intermediario.mjs";
 import { FRASES_FLUENTE } from "./sementes/frases-fluente.mjs";
+import { HANGUL_SILABAS } from "./sementes/hangul-silabas.mjs";
 
 const validar = process.argv.includes("--validar");
 const SAIDA = join(dirname(fileURLToPath(import.meta.url)), "../frontend/src/data/cardsGerados.js");
@@ -30,7 +31,7 @@ async function noWiktionary(palavra) {
   } catch { return null; }
 }
 
-const fontes = { ...VOCABULARIO, ...FRASES_BASICO, ...FRASES_INTERMEDIARIO, ...FRASES_AVANCADO, ...FRASES_FLUENTE };
+const fontes = { ...VOCABULARIO, ...FRASES_BASICO, ...FRASES_INTERMEDIARIO, ...FRASES_AVANCADO, ...FRASES_FLUENTE, ...HANGUL_SILABAS };
 const saida = {};
 const naoEncontradas = [];
 

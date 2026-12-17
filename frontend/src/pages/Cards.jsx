@@ -176,6 +176,11 @@ export default function Cards() {
           <p style={{ color: "var(--muted)", fontWeight: 700, fontSize: "0.88rem", marginTop: 4 }}>
             {LANG_NAMES[deckLang]} · {cards.length} card{cards.length !== 1 ? "s" : ""}
           </p>
+          {cards.length > 0 && (
+            <button className="btn-green btn-sm" style={{ marginTop: 10 }} onClick={() => navigate(`/decks/${id}/estudar`)}>
+              Estudar este deck
+            </button>
+          )}
         </div>
       </div>
 

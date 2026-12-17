@@ -136,3 +136,18 @@ npm run dev
 **Davi Alencar Almeida**  
 Análise e Desenvolvimento de Sistemas — UNIFOR  
 [github.com/Dragoneto](https://github.com/Dragoneto)
+
+
+## Estudo (versão 2.0)
+
+- **Repetição espaçada (SM-2)** em todos os decks: depois de revelar um card, a pessoa marca Errei, Difícil, Bom ou Fácil e o card volta no dia certo. A rodada de 10 cards começa pelos que vencem.
+- **Modos:** cartas, múltipla escolha e digitar a resposta (coreano ou romanização).
+- **Meta diária e sequência:** painel na tela inicial e em `/revisar`, com os últimos 7 dias.
+- **Conta:** com login, o progresso é sincronizado pelo endpoint `POST /study/sync` (merge por card, vence o registro mais recente). Sem login, fica no navegador.
+- **Decks do usuário:** botão "Estudar este deck" usa o mesmo motor (`/decks/:id/estudar`).
+
+### Banco de dados persistente (Postgres)
+O SQLite do plano gratuito do Render é apagado a cada deploy. Para guardar contas e progresso:
+1. No Render, **New → PostgreSQL** (plano gratuito) e copie a *Internal Database URL*.
+2. No serviço web, em Environment, crie `DATABASE_URL` com essa URL (o código converte `postgres://` para `postgresql://`).
+3. Faça o deploy. As tabelas são criadas sozinhas na primeira execução.
