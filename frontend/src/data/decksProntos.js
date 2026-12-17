@@ -1,4 +1,5 @@
 import { EXTRAS_KO } from "./decksExtras";
+import { lerMinhas } from "./progresso";
 
 // Decks prontos — conteúdo estático, funciona sem login e sem backend.
 // Cada card: pt (frente), target (idioma), phonetic (romanização),
@@ -180,3 +181,16 @@ export const CATEGORIAS = {
     ...EXTRAS_KO,
   ],
 };
+
+// Categoria dinâmica com as palavras salvas do dicionário
+export const CATEGORIA_MINHAS = {
+  id: "minhas-palavras",
+  name: "Minhas palavras (dicionário)",
+  emoji: "📖",
+  color: { bg: "#EDE9FE", border: "#5B21B6", accent: "#7C3AED" },
+};
+export function categoriasCom(lang) {
+  const base = CATEGORIAS[lang] || [];
+  const minhas = lang === "ko" ? lerMinhas() : [];
+  return minhas.length ? [{ ...CATEGORIA_MINHAS, cards: minhas }, ...base] : base;
+}

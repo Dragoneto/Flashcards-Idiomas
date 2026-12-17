@@ -2,13 +2,13 @@ import { useState, useMemo } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Flag, IconArrowLeft, IconVolume } from "../components/Icons";
 import { PageBackground } from "../components/PageBackground";
-import { IDIOMAS_PRONTOS, CATEGORIAS } from "../data/decksProntos";
+import { IDIOMAS_PRONTOS, categoriasCom } from "../data/decksProntos";
 import { lerSabidos, salvarSabidos, falar } from "../data/progresso";
 
 export default function EstudoPronto() {
   const { lang, cat } = useParams();
   const idioma = IDIOMAS_PRONTOS[lang];
-  const categoria = CATEGORIAS[lang]?.find((c) => c.id === cat);
+  const [categoria] = useState(() => categoriasCom(lang).find((c) => c.id === cat));
 
   const [fila, setFila]       = useState(() => categoria ? categoria.cards.map((_, i) => i) : []);
   const [pos, setPos]         = useState(0);
@@ -109,16 +109,23 @@ export default function EstudoPronto() {
                 <p style={{ fontStyle: "italic", fontWeight: 800, color: cor.border, opacity: 0.85 }}>
                   [{card.phonetic}]
                 </p>
-                <div style={{ background: "#fff", borderRadius: 14, padding: "10px 14px",
-                  border: `2px solid ${cor.border}`, width: "100%", marginTop: 4 }}>
-                  <p lang={lang} style={{ fontWeight: 800 }}>{card.example}</p>
-                  <p style={{ fontSize: "0.85rem", color: "var(--muted)", fontWeight: 700, marginTop: 2 }}>
-                    {card.exampleTranslation}
+                {card.example && (
+                  <div style={{ background: "#fff", borderRadius: 14, padding: "10px 14px",
+                    border: `2px solid ${cor.border}`, width: "100%", marginTop: 4 }}>
+                    <p lang={lang} style={{ fontWeight: 800 }}>{card.example}</p>
+                    {card.exampleTranslation && (
+                      <p style={{ fontSize: "0.85rem", color: "var(--muted)", fontWeight: 700, marginTop: 2 }}>
+                        {card.exampleTranslation}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {card.tip && (
+                  <p style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dark)", lineHeight: 1.45, marginTop: 4,
+                    maxHeight: 96, overflow: "auto" }}>
+                    💡 {card.tip}
                   </p>
-                </div>
-                <p style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dark)", lineHeight: 1.45, marginTop: 4 }}>
-                  💡 {card.tip}
-                </p>
+                )}
               </div>
             </div>
           </div>

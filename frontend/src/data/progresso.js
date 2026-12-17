@@ -27,3 +27,17 @@ export function falar(text, langTag) {
   utt.rate = 0.8;
   window.speechSynthesis.speak(utt);
 }
+
+// Palavras adicionadas a partir do dicionário (krdict)
+const MINHAS = "dicionario:minhas-palavras";
+export function lerMinhas() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(MINHAS) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+export function salvarMinhas(cards) {
+  try { localStorage.setItem(MINHAS, JSON.stringify(cards)); } catch { /* sem storage */ }
+}

@@ -92,6 +92,9 @@ export default function Decks() {
             <img src={DECO_IMGS.book} alt="" width={13} /> Decks prontos
           </button>
         </Link>
+        <Link to="/dicionario">
+          <button className="btn-primary btn-sm">📖 Dicionário</button>
+        </Link>
         <Link to="/hangul">
           <button className="btn-teal btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}>
             <Flag code="kr" height={13} /> Hangul

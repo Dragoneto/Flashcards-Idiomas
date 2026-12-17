@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Flag, IconArrowLeft } from "../components/Icons";
 import { PageBackground } from "../components/PageBackground";
-import { IDIOMAS_PRONTOS, CATEGORIAS } from "../data/decksProntos";
+import { IDIOMAS_PRONTOS, categoriasCom } from "../data/decksProntos";
 import { lerSabidos } from "../data/progresso";
 
 const LANG = "ko";
@@ -9,7 +9,7 @@ const LANG = "ko";
 export default function Prontos() {
   const navigate = useNavigate();
   const idioma = IDIOMAS_PRONTOS[LANG];
-  const categorias = CATEGORIAS[LANG];
+  const categorias = categoriasCom(LANG);
   const logado = Boolean(localStorage.getItem("token"));
 
   const total = categorias.reduce((n, c) => n + c.cards.length, 0);
@@ -36,8 +36,11 @@ export default function Prontos() {
         <p style={{ color: "var(--muted)", fontWeight: 700, fontSize: "0.92rem", marginTop: 4 }}>
           Frases do dia a dia com Hangul, pronúncia e dicas. Não precisa de conta!
         </p>
-        <div style={{ marginTop: 14 }}>
+        <div style={{ marginTop: 14, display: "flex", gap: 10, justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
           <span className="badge badge-green">{sabidos} de {total} frases aprendidas</span>
+          <Link to="/dicionario">
+            <button className="btn-teal btn-sm">📖 Buscar mais palavras no dicionário</button>
+          </Link>
         </div>
       </div>
 

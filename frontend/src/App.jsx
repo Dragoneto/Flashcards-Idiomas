@@ -7,6 +7,7 @@ import HangulTool from "./pages/HangulTool";
 import PhoneticSearch from "./pages/PhoneticSearch";
 import Prontos from "./pages/Prontos";
 import EstudoPronto from "./pages/EstudoPronto";
+import Dicionario from "./pages/Dicionario";
 
 function PrivateRoute({ children }) {
   return localStorage.getItem("token") ? children : <Navigate to="/login" replace />;
@@ -23,6 +24,7 @@ export default function App() {
       <Route path="/phonetic" element={<PrivateRoute><PhoneticSearch /></PrivateRoute>} />
       <Route path="/prontos" element={<Prontos />} />
       <Route path="/prontos/:lang/:cat" element={<EstudoPronto />} />
+      <Route path="/dicionario" element={<Dicionario />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
