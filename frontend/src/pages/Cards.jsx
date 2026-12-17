@@ -34,6 +34,7 @@ function Flashcard({ card, index, deckLang, onDelete, deleting }) {
     <div style={{ position: "relative" }}>
       <button
         className="btn-danger btn-sm"
+        aria-label={`Apagar card ${card.front}`}
         disabled={deleting}
         onClick={onDelete}
         style={{ position: "absolute", top: 10, right: 10, zIndex: 10,
@@ -59,7 +60,6 @@ function Flashcard({ card, index, deckLang, onDelete, deleting }) {
               </span>
             </div>
             <p style={{ fontSize: "1.7rem", fontWeight: 900, color: colors.accent }}>{card.front}</p>
-            <p style={{ fontSize: "1.4rem", marginTop: 6, opacity: 0.35 }}>❓</p>
           </div>
 
           {/* Verso */}
@@ -139,7 +139,7 @@ export default function Cards() {
       await api.post(`/decks/${id}/cards`, { front: front.trim(), source_lang: "pt" });
       setFront("");
       await load();
-    } catch { setFormError("Não foi possível criar o card."); }
+    } catch (err) { setFormError(err.response?.data?.error || "Não foi possível criar o card."); }
     finally { setCreating(false); }
   };
 
@@ -197,7 +197,7 @@ export default function Cards() {
         </form>
         {creating && (
           <p style={{ marginTop: 10, color: "var(--purple)", fontSize: "0.85rem", fontWeight: 700 }}>
-            ✨ Traduzindo para {LANG_NAMES[deckLang]}...
+            Traduzindo para {LANG_NAMES[deckLang]}...
           </p>
         )}
         {formError && <div className="alert alert-error" style={{ marginTop: 10 }}>{formError}</div>}
@@ -206,7 +206,7 @@ export default function Cards() {
       {fetchError && (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, marginBottom: 20 }}>
           <div className="alert alert-error" style={{ width: "100%" }}>{fetchError}</div>
-          <button className="btn-secondary btn-sm" onClick={load}>🔄 Tentar novamente</button>
+          <button className="btn-secondary btn-sm" onClick={load}>Tentar novamente</button>
         </div>
       )}
 
@@ -222,7 +222,7 @@ export default function Cards() {
               style={{ marginBottom: 14, opacity: 0.65, animation: "float 3s ease-in-out infinite" }} />
             <p style={{ fontWeight: 900, fontSize: "1.1rem", color: "var(--purple)" }}>Nenhum card ainda!</p>
             <p style={{ color: "var(--muted)", marginTop: 4 }}>
-              Digite uma palavra acima para traduzir para {LANG_NAMES[deckLang]} 🚀
+              Digite uma palavra acima para traduzir para {LANG_NAMES[deckLang]}
             </p>
           </div>
         )}

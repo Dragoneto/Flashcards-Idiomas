@@ -81,7 +81,7 @@ export default function Decks() {
           Meus Decks
         </h1>
         <p style={{ color: "var(--muted)", fontWeight: 700, fontSize: "0.9rem", marginTop: 4 }}>
-          {decks.length} deck{decks.length !== 1 ? "s" : ""} · Vamos estudar! 💪
+          {decks.length} deck{decks.length !== 1 ? "s" : ""} · Vamos estudar!
         </p>
       </div>
 
@@ -93,7 +93,7 @@ export default function Decks() {
           </button>
         </Link>
         <Link to="/dicionario">
-          <button className="btn-primary btn-sm">📖 Dicionário</button>
+          <button className="btn-primary btn-sm">Dicionário</button>
         </Link>
         <Link to="/hangul">
           <button className="btn-teal btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}>
@@ -138,7 +138,7 @@ export default function Decks() {
       {fetchError && (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, marginBottom: 20 }}>
           <div className="alert alert-error" style={{ width: "100%" }}>{fetchError}</div>
-          <button className="btn-secondary btn-sm" onClick={load}>🔄 Tentar novamente</button>
+          <button className="btn-secondary btn-sm" onClick={load}>Tentar novamente</button>
         </div>
       )}
 
@@ -166,7 +166,7 @@ export default function Decks() {
                 </p>
               </div>
 
-              <button className="btn-danger btn-sm"
+              <button className="btn-danger btn-sm" aria-label={`Apagar deck ${d.name}`}
                 style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}
                 disabled={deleting === d.id}
                 onClick={(e) => { e.stopPropagation(); remove(d.id); }}>
@@ -187,7 +187,7 @@ export default function Decks() {
               Nenhum deck ainda!
             </p>
             <p style={{ color: "var(--muted)", marginTop: 4 }}>
-              Crie um deck acima para começar a aprender 🚀
+              Crie um deck acima para começar a aprender
             </p>
           </div>
         )}

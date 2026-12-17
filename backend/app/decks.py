@@ -19,8 +19,10 @@ def list_decks():
 def create_deck():
     user_id = int(get_jwt_identity())
     data = request.get_json()
-    name = (data or {}).get("name", "").strip()
-    language = (data or {}).get("language", "ko").strip()
+    name = (data or {}).get("name")
+    name = name.strip() if isinstance(name, str) else ""
+    language = (data or {}).get("language", "ko")
+    language = language.strip() if isinstance(language, str) else "ko"
 
     if not name:
         return jsonify({"error": "Nome do deck é obrigatório"}), 400

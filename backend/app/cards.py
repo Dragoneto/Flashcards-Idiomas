@@ -1,12 +1,11 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
-import requests as http
 from app import db
 from app.models import Deck, Card
+from app import glossario
+from app.mymemory import traduzir
 
 cards_bp = Blueprint("cards", __name__)
-
-MYMEMORY_URL = "https://api.mymemory.translated.net/get"
 
 # Unicode ranges for script validation
 _HANGUL   = lambda ch: "가" <= ch <= "힣"
@@ -16,32 +15,28 @@ _KANJI    = lambda ch: "一" <= ch <= "鿿"
 _JAPANESE = lambda ch: _HIRAGANA(ch) or _KATAKANA(ch) or _KANJI(ch)
 
 
-def translate_text(text: str, lang_pair: str) -> str:
-    """Translate via MyMemory with script validation for CJK languages."""
+def translate_text(text: str, lang_pair: str, language: str = ""):
+    """Traduz o texto. Retorna None se não for possível (nunca devolve o texto original).
+
+    Ordem: glossário local (coreano) -> MyMemory, com validação de escrita CJK."""
     parts = lang_pair.split("|")
     if len(parts) != 2:
-        return text
-    target_lang = parts[1]
+        return None
+    source_lang, target_lang = parts
 
-    try:
-        resp = http.get(MYMEMORY_URL, params={"q": text, "langpair": lang_pair}, timeout=6)
-        result = resp.json()["responseData"]["translatedText"]
+    if source_lang == "pt" and target_lang == "ko":
+        local = glossario.buscar(text)
+        if local:
+            return local
 
-        # Discard if same as input
-        if result.strip().lower() == text.strip().lower():
-            return text
-
-        # Validate script for Korean
-        if target_lang == "ko" and not any(_HANGUL(ch) for ch in result):
-            return text
-
-        # Validate script for Japanese
-        if target_lang == "ja" and not any(_JAPANESE(ch) for ch in result):
-            return text
-
-        return result
-    except Exception:
-        return text
+    result = traduzir(text, lang_pair)
+    if not result or result.strip().lower() == text.strip().lower():
+        return None
+    if target_lang == "ko" and not any(_HANGUL(ch) for ch in result):
+        return None
+    if target_lang == "ja" and not any(_JAPANESE(ch) for ch in result):
+        return None
+    return result
 
 
 def romanize(text: str, language: str) -> str | None:
@@ -83,15 +78,23 @@ def create_card(deck_id):
     deck = Deck.query.filter_by(id=deck_id, user_id=user_id).first_or_404()
 
     data = request.get_json()
-    front = (data or {}).get("front", "").strip()
+    front = (data or {}).get("front")
+    front = front.strip() if isinstance(front, str) else ""
     source_lang = (data or {}).get("source_lang", "pt")
 
     if not front:
         return jsonify({"error": "Frente do card é obrigatória"}), 400
+    if len(front) > 200:
+        return jsonify({"error": "Texto muito longo (máximo 200 caracteres)"}), 400
+    if not isinstance(source_lang, str):
+        source_lang = "pt"
 
     lang_pair = f"{source_lang}|{deck.language}"
-    back      = translate_text(front, lang_pair)
-    roman     = romanize(back, deck.language)
+    back = translate_text(front, lang_pair)
+    if back is None:
+        return jsonify({"error": "Não foi possível traduzir agora (serviço de tradução indisponível "
+                                 "ou cota diária esgotada). Tente de novo mais tarde."}), 502
+    roman     = romanize(back, deck.language) if any(_HANGUL(c) for c in back) else None
     syllables = make_syllable_guide(back, deck.language)
 
     card = Card(front=front, back=back, romanization=roman,

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { IconArrowLeft, IconSearch, IconVolume, IconTrash } from "../components/Icons";
 import { PageBackground } from "../components/PageBackground";
-import { lerMinhas, salvarMinhas, falar } from "../data/progresso";
+import { lerMinhas, salvarMinhas, lerSabidos, salvarSabidos, falar } from "../data/progresso";
 import { romanizar } from "../data/romanizar";
 import { NIVEIS as NIVEIS_DECKS } from "../data/decksProntos";
 
@@ -67,7 +67,7 @@ async function buscarWiktionary(termo) {
       const defs = ko.flatMap((e) => (e.definitions || []).slice(0, 2).map((d) => limpaHtml(d.definition)))
         .filter(Boolean).slice(0, 3);
       if (!defs.length) return null;
-      const en = defs.join("; ");
+      const en = [...new Set(defs.join("; ").split(/;\s*/).map((x) => x.trim()).filter(Boolean))].join("; ");
       const pt = await traduzir(en);
       return {
         code: t, word: t, en, pt: pt || en, phonetic: romanizar(t),
@@ -86,10 +86,12 @@ export default function Dicionario() {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const [minhas, setMinhas] = useState(() => lerMinhas());
+  const buscaId = useRef(0); // ignora respostas de buscas antigas
 
   const doNivel = (n) => LISTA.filter((w) => n === "all" || w.nivel === n);
 
   const sortear = (n = nivel) => {
+    buscaId.current++; setCarregando(false);
     setErro(""); setQ("");
     setItens(embaralhar(doNivel(n)).slice(0, 12));
   };
@@ -99,6 +101,7 @@ export default function Dicionario() {
   const buscar = async (termo) => {
     const t = termo.trim();
     if (!t) return;
+    const id = ++buscaId.current;
     setErro(""); setCarregando(true);
     const nt = norm(t);
     const locais = doNivel(nivel).filter((w) => w.word.includes(t) || norm(w.pt).includes(nt)).slice(0, 20);
@@ -108,9 +111,10 @@ export default function Dicionario() {
       try {
         extras = (await buscarWiktionary(t)).filter((w) => !locais.some((l) => l.code === w.code));
       } catch {
-        if (!locais.length) setErro("Não foi possível consultar o Wiktionary agora. Tente de novo.");
+        if (!locais.length && id === buscaId.current) setErro("Não foi possível consultar o Wiktionary agora. Tente de novo.");
       }
     }
+    if (id !== buscaId.current) return; // chegou uma busca mais nova
     const todos = [...locais, ...extras];
     setItens(todos);
     if (!todos.length && !erro) {
@@ -134,6 +138,13 @@ export default function Dicionario() {
   };
 
   const remover = (code) => {
+    // O progresso de estudo é salvo por posição: ao remover, tira o índice e desloca os seguintes.
+    const pos = minhas.findIndex((m) => m.code === code);
+    if (pos >= 0) {
+      const sabidos = lerSabidos("ko", "minhas-palavras");
+      salvarSabidos("ko", "minhas-palavras",
+        sabidos.filter((i) => i !== pos).map((i) => (i > pos ? i - 1 : i)));
+    }
     const novo = minhas.filter((m) => m.code !== code);
     setMinhas(novo); salvarMinhas(novo);
   };

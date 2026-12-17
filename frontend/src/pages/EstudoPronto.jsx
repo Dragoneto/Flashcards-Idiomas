@@ -25,7 +25,7 @@ function montarItens({ cat, nivel }) {
     if (!c) return null;
     cats = [c]; titulo = c.name; emoji = c.emoji; cor = c.color;
   } else if (nivel === "todos") {
-    cats = NIVEIS.flatMap((n) => n.categorias); titulo = "Todos os níveis"; emoji = "🌏";
+    cats = NIVEIS.flatMap((n) => n.categorias); titulo = "Todos os níveis"; emoji = "";
   } else {
     const n = NIVEIS.find((x) => x.id === nivel);
     if (!n) return null;
@@ -95,7 +95,7 @@ export default function EstudoPronto() {
           </button>
         </Link>
         <span className="badge" style={{ background: cor.bg, color: cor.border }}>
-          {base.emoji} {base.titulo}
+          {[base.emoji, base.titulo].filter(Boolean).join(" ")}
         </span>
       </div>
 
@@ -169,7 +169,7 @@ export default function EstudoPronto() {
                 {card.tip && (
                   <p style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dark)", lineHeight: 1.45, marginTop: 4,
                     maxHeight: 96, overflow: "auto" }}>
-                    💡 {card.tip}
+                    Dica: {card.tip}
                   </p>
                 )}
               </div>
@@ -191,7 +191,6 @@ export default function EstudoPronto() {
 
       {fim && (
         <div className="card bounce-in" style={{ marginTop: 20 }}>
-          <p style={{ fontSize: "2.4rem" }}>{errados.length === 0 ? "🏆" : "💪"}</p>
           <h2 style={{ fontWeight: 900, color: cor.border, marginTop: 6 }}>
             {errados.length === 0 ? "Mandou bem!" : "Rodada concluída!"}
           </h2>
@@ -200,7 +199,7 @@ export default function EstudoPronto() {
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
             <button className="btn-primary" onClick={() => novaRodada()}>
-              {dominados >= total ? "Rodada de revisão" : "▶ Próxima rodada"}
+              {dominados >= total ? "Rodada de revisão" : "Próxima rodada"}
             </button>
             {errados.length > 0 && (
               <button className="btn-coral" onClick={() => novaRodada(errados)}>

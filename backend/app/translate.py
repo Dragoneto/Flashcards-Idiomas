@@ -4,6 +4,7 @@ from flask_jwt_extended import jwt_required
 import requests as http
 from concurrent.futures import ThreadPoolExecutor
 from app.hangul import latin_to_hangul
+from app.mymemory import traduzir
 
 translate_bp = Blueprint("translate", __name__)
 
@@ -22,11 +23,7 @@ HEADERS = {
 # ---------------------------------------------------------------------------
 
 def _mymemory_translate(text: str, lang_pair: str) -> str:
-    try:
-        r = http.get(MYMEMORY_URL, params={"q": text, "langpair": lang_pair}, timeout=5)
-        return r.json()["responseData"]["translatedText"]
-    except Exception:
-        return ""
+    return traduzir(text, lang_pair, timeout=5) or ""
 
 
 def _romanize(text: str) -> str:
@@ -110,19 +107,17 @@ def _enrich_candidate(hangul: str) -> dict:
 def translate():
     """Translate text via MyMemory API."""
     data = request.get_json()
-    text = (data or {}).get("text", "").strip()
+    text = (data or {}).get("text")
+    text = text.strip() if isinstance(text, str) else ""
     lang_pair = (data or {}).get("lang_pair", "pt|en")
 
     if not text:
         return jsonify({"error": "text é obrigatório"}), 400
 
-    try:
-        resp = http.get(MYMEMORY_URL, params={"q": text, "langpair": lang_pair}, timeout=5)
-        result = resp.json()
-        translated = result["responseData"]["translatedText"]
-        return jsonify({"original": text, "translated": translated, "lang_pair": lang_pair}), 200
-    except Exception as e:
-        return jsonify({"error": str(e)}), 502
+    translated = traduzir(text, lang_pair, timeout=5)
+    if translated is None:
+        return jsonify({"error": "Serviço de tradução indisponível ou cota diária esgotada"}), 502
+    return jsonify({"original": text, "translated": translated, "lang_pair": lang_pair}), 200
 
 
 @translate_bp.route("/hangul", methods=["POST"])

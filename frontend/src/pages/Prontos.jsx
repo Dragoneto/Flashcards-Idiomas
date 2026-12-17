@@ -90,14 +90,14 @@ export default function Prontos() {
         </div>
         <button className="btn-primary bounce-in" onClick={() => navigate(`/estudar/${nivel.id}`)}
           style={{ width: "100%", marginTop: 14, padding: "16px", fontSize: "1.25rem" }}>
-          ▶ Bora aprender! <span style={{ fontSize: "0.85rem", opacity: 0.85 }}>(mistura tudo do {nivel.name})</span>
+          Bora aprender! <span style={{ fontSize: "0.85rem", opacity: 0.85 }}>(mistura tudo do {nivel.name})</span>
         </button>
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
           <button className="btn-yellow btn-sm" style={{ flex: 1 }} onClick={() => navigate("/estudar/todos")}>
-            🌏 Misturar todos os níveis
+            Misturar todos os níveis
           </button>
           <Link to={`/dicionario?nivel=${nivel.krdict}`} style={{ flex: 1 }}>
-            <button className="btn-teal btn-sm" style={{ width: "100%" }}>📖 Dicionário</button>
+            <button className="btn-teal btn-sm" style={{ width: "100%" }}>Dicionário</button>
           </Link>
         </div>
       </div>
